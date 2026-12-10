@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { tap } from 'rxjs';
 
 import { BranchView, BranchesApi } from '../../../core/api/branches-api';
 import { listAllPages } from '../../../core/api/page';
+import { StoreConnectionRequestsApi } from '../../../core/api/store-connection-requests-api';
 import { StoreNodesApi, StoreNodeView } from '../../../core/api/store-nodes-api';
+import { PrivilegesService } from '../../../core/auth/privileges.service';
 import { SystemInfoService } from '../../../core/system/system-info.service';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination';
 import { ProblemAlertComponent } from '../../../shared/components/problem-alert/problem-alert';
@@ -19,7 +22,6 @@ import { autoRefresh } from '../../../shared/polling/auto-refresh';
 import { CaughtUpTracker } from '../../../shared/stores/caught-up-tracker';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { branchLabel } from '../../../shared/stores/branch-label';
-import { ActivationCodeDialogComponent } from './activation-code-dialog';
 import { StoreNodeFormComponent } from './store-node-form';
 import { StoreBranchDialogComponent } from './store-branch-dialog';
 
@@ -40,6 +42,7 @@ interface Notice {
 @Component({
   selector: 'app-store-node-list',
   imports: [
+    RouterLink,
     TranslatePipe,
     LocalDateTimePipe,
     ProblemAlertComponent,
@@ -53,6 +56,8 @@ interface Notice {
 export class StoreNodeListComponent {
   private readonly api = inject(StoreNodesApi);
   private readonly branchesApi = inject(BranchesApi);
+  private readonly requestsApi = inject(StoreConnectionRequestsApi);
+  private readonly privileges = inject(PrivilegesService);
   private readonly translation = inject(TranslationService);
   private readonly modal = inject(NgbModal);
   protected readonly isCentral = inject(SystemInfoService).isCentral;
@@ -63,6 +68,8 @@ export class StoreNodeListComponent {
   protected readonly actionError = signal<unknown>(null);
   protected readonly branches = signal<ReadonlyMap<number, BranchView>>(new Map());
   protected readonly branchesError = signal<unknown>(null);
+  /** Solicitudes de conexión que esperan decisión; null si no se pueden contar. */
+  protected readonly pendingRequests = signal<number | null>(null);
   protected readonly caughtUp = new CaughtUpTracker();
 
   protected readonly nodes = new PagedList<StoreNodeView>(
@@ -74,7 +81,10 @@ export class StoreNodeListComponent {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.caughtUp.dispose());
     // La primera carga la hace el refresco automático al activarse; después, cada 5 s con la pestaña visible.
-    autoRefresh(this.autoRefreshOn, () => this.nodes.load());
+    autoRefresh(this.autoRefreshOn, () => {
+      this.nodes.load();
+      this.loadPendingRequests();
+    });
     listAllPages((request) => this.branchesApi.list(request), 'code').subscribe({
       next: (list) => this.branches.set(new Map(list.map((branch) => [branch.id, branch] as const))),
       error: (error: unknown) => this.branchesError.set(error),
@@ -116,20 +126,6 @@ export class StoreNodeListComponent {
     );
   }
 
-  protected generateCode(node: StoreNodeView): void {
-    this.actionError.set(null);
-    this.api.activationCode(node.id).subscribe({
-      next: (view) => {
-        const ref = this.modal.open(ActivationCodeDialogComponent, { centered: true });
-        ref.componentInstance.view = view;
-        ref.componentInstance.nodeNumber = node.nodeNumber;
-        // Cerrar el diálogo rechaza su resultado; no es un error que mostrar.
-        ref.result.catch(() => undefined);
-      },
-      error: (error: unknown) => this.actionError.set(error),
-    });
-  }
-
   protected async revoke(node: StoreNodeView): Promise<void> {
     const confirmed = await openConfirmDialog(this.modal, {
       titleKey: 'stores.nodes.revoke.title',
@@ -147,6 +143,17 @@ export class StoreNodeListComponent {
         this.nodes.load();
       },
       error: (error: unknown) => this.actionError.set(error),
+    });
+  }
+
+  /** Cuenta las solicitudes pendientes; sin el privilegio no se pide nada. */
+  private loadPendingRequests(): void {
+    if (!this.privileges.has('GET_STORE_CONNECTION_REQUESTS')) {
+      return;
+    }
+    this.requestsApi.pendingCount().subscribe({
+      next: (count) => this.pendingRequests.set(count),
+      error: () => this.pendingRequests.set(null),
     });
   }
 

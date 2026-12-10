@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/auth.guard';
+import { connectionGuard } from './core/system/connection.guard';
 
-export const routes: Routes = [
+/** Pantallas de la aplicación. Todas pasan por la guarda de conexión (ver routes, al final). */
+const appRoutes: Routes = [
   {
     path: 'login',
     loadComponent: () =>
@@ -107,6 +109,14 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/stores/sync-status/sync-status').then((module) => module.SyncStatusComponent),
+  },
+  {
+    path: 'stores/connection-requests',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/stores/connection-requests/connection-requests').then(
+        (module) => module.ConnectionRequestsComponent,
+      ),
   },
   {
     path: 'audit',
@@ -292,5 +302,19 @@ export const routes: Routes = [
     data: { variant: 'notFound' },
     loadComponent: () =>
       import('./features/under-construction/under-construction').then((module) => module.UnderConstructionComponent),
+  },
+];
+
+export const routes: Routes = [
+  // Tienda sin aprobar: pantalla de espera. No pide sesión, así que queda fuera de la guarda de conexión.
+  {
+    path: 'connection',
+    loadComponent: () =>
+      import('./features/connection/store-connection-page').then((module) => module.StoreConnectionPageComponent),
+  },
+  {
+    path: '',
+    canActivateChild: [connectionGuard],
+    children: appRoutes,
   },
 ];

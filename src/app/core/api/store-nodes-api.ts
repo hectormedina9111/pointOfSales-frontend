@@ -35,12 +35,6 @@ export interface StoreNodeView {
   readonly syncState: StoreNodeState;
 }
 
-/** Código de activación (record ActivationCodeView). El código solo llega en esta respuesta. */
-export interface ActivationCodeView {
-  readonly code: string;
-  readonly expiresAt: string;
-}
-
 /**
  * Llamadas a /api/v1/store-nodes. Solo existen en la central: en una tienda responden 403
  * (READ_ONLY_NODE), así que la pantalla no las llama allí.
@@ -56,10 +50,6 @@ export class StoreNodesApi {
   /** branchId null registra la tienda sin sucursal. */
   create(branchId: number | null): Observable<StoreNodeView> {
     return this.http.post<StoreNodeView>('/api/v1/store-nodes', { branchId });
-  }
-
-  activationCode(id: number): Observable<ActivationCodeView> {
-    return this.http.post<ActivationCodeView>(`/api/v1/store-nodes/${id}/activation-code`, null);
   }
 
   revoke(id: number): Observable<StoreNodeView> {
