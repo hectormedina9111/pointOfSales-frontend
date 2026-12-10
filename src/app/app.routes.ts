@@ -111,6 +111,14 @@ const appRoutes: Routes = [
       import('./features/stores/sync-status/sync-status').then((module) => module.SyncStatusComponent),
   },
   {
+    path: 'stores/connection-requests',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/stores/connection-requests/connection-requests').then(
+        (module) => module.ConnectionRequestsComponent,
+      ),
+  },
+  {
     path: 'audit',
     canActivate: [authGuard],
     loadComponent: () => import('./features/audit/audit-log').then((module) => module.AuditLogComponent),
