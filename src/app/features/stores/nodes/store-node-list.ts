@@ -19,7 +19,6 @@ import { autoRefresh } from '../../../shared/polling/auto-refresh';
 import { CaughtUpTracker } from '../../../shared/stores/caught-up-tracker';
 import { TranslationService } from '../../../core/i18n/translation.service';
 import { branchLabel } from '../../../shared/stores/branch-label';
-import { ActivationCodeDialogComponent } from './activation-code-dialog';
 import { StoreNodeFormComponent } from './store-node-form';
 import { StoreBranchDialogComponent } from './store-branch-dialog';
 
@@ -114,20 +113,6 @@ export class StoreNodeListComponent {
       },
       () => undefined,
     );
-  }
-
-  protected generateCode(node: StoreNodeView): void {
-    this.actionError.set(null);
-    this.api.activationCode(node.id).subscribe({
-      next: (view) => {
-        const ref = this.modal.open(ActivationCodeDialogComponent, { centered: true });
-        ref.componentInstance.view = view;
-        ref.componentInstance.nodeNumber = node.nodeNumber;
-        // Cerrar el diálogo rechaza su resultado; no es un error que mostrar.
-        ref.result.catch(() => undefined);
-      },
-      error: (error: unknown) => this.actionError.set(error),
-    });
   }
 
   protected async revoke(node: StoreNodeView): Promise<void> {

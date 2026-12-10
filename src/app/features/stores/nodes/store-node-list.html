@@ -43,10 +43,6 @@
                 {{ 'stores.nodes.branch.action' | translate }}
               </button>
             }
-            <button *appIfPrivilege="'POST_STORE_NODES_ID_ACTIVATION_CODE'" type="button"
-              class="btn btn-sm btn-outline-primary" (click)="generateCode(node)">
-              {{ 'stores.nodes.activationCode' | translate }}
-            </button>
             <button *appIfPrivilege="'POST_STORE_NODES_ID_REVOKE'" type="button"
               class="btn btn-sm btn-outline-danger" (click)="revoke(node)">
               {{ 'stores.nodes.revoke' | translate }}
