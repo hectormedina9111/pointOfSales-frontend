@@ -50,6 +50,7 @@
 
       @if (isCentral()) {
         <app-stores-widget *appIfPrivilege="'GET_STORE_NODES'" />
+        <app-pending-store-requests-widget *appIfPrivilege="'GET_STORE_CONNECTION_REQUESTS'" />
         <app-sales-today-by-branch-widget *appIfPrivilege="'GET_SALES'" />
       }
       @if (isStore()) {

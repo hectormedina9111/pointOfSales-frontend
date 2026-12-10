@@ -6,6 +6,7 @@ import { IfPrivilegeDirective } from '../../shared/directives/if-privilege.direc
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { BelowMinStockWidgetComponent } from './below-min-stock-widget';
 import { IncomingTransfersWidgetComponent } from './incoming-transfers-widget';
+import { PendingStoreRequestsWidgetComponent } from './pending-store-requests-widget';
 import { StoresWidgetComponent } from './stores-widget';
 import { SalesTodayByBranchWidgetComponent } from './sales-today-by-branch-widget';
 import { SalesTodayWidgetComponent } from './sales-today-widget';
@@ -17,6 +18,7 @@ import { SyncSummaryWidgetComponent } from './sync-summary-widget';
     TranslatePipe,
     IfPrivilegeDirective,
     StoresWidgetComponent,
+    PendingStoreRequestsWidgetComponent,
     SyncSummaryWidgetComponent,
     SalesTodayWidgetComponent,
     SalesTodayByBranchWidgetComponent,

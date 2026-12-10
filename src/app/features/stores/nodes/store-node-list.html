@@ -25,6 +25,12 @@
     <button type="button" class="btn btn-sm btn-outline-secondary" (click)="nodes.load()">
       {{ 'stores.nodes.refresh' | translate }}
     </button>
+    <a *appIfPrivilege="'GET_STORE_CONNECTION_REQUESTS'" class="btn btn-sm btn-outline-primary" routerLink="/stores/connection-requests">
+      {{ 'stores.nodes.requests' | translate }}
+      @if (pendingRequests(); as count) {
+        <span class="badge text-bg-primary ms-1" data-testid="pending-requests-count">{{ count }}</span>
+      }
+    </a>
     <button *appIfPrivilege="'POST_STORE_NODES'" type="button" class="btn btn-sm btn-primary" (click)="register()">
       {{ 'stores.nodes.new' | translate }}
     </button>
