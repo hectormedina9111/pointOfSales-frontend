@@ -3,6 +3,12 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
+  // Tienda sin aprobar: pantalla de espera. No pide sesión.
+  {
+    path: 'connection',
+    loadComponent: () =>
+      import('./features/connection/store-connection-page').then((module) => module.StoreConnectionPageComponent),
+  },
   {
     path: 'login',
     loadComponent: () =>

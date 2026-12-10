@@ -1,0 +1,60 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-md-10 col-lg-8 col-xl-6">
+    <h1 class="h3 mb-1">{{ 'connection.title' | translate }}</h1>
+    <p class="text-body-secondary mb-4">{{ 'connection.intro' | translate }}</p>
+
+    <app-problem-alert [error]="refreshError()" />
+    <app-problem-alert [error]="requestError()" />
+
+    @if (view(); as item) {
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          @switch (item.status) {
+            @case ('PENDING') {
+              <h2 class="h4 mb-2">{{ 'connection.pending.title' | translate }}</h2>
+              <p class="mb-4">{{ 'connection.pending.instructions' | translate }}</p>
+
+              <p class="text-center text-body-secondary small mb-1">{{ 'connection.pending.codeLabel' | translate }}</p>
+              <p class="display-4 font-monospace fw-bold text-center mb-4" data-testid="verification-code">{{ item.verificationCode }}</p>
+
+              <dl class="row mb-3">
+                <dt class="col-sm-5">{{ 'connection.field.nodeNumber' | translate }}</dt>
+                <dd class="col-sm-7">{{ item.nodeNumber ?? '—' }}</dd>
+
+                <dt class="col-sm-5">{{ 'connection.field.sentAt' | translate }}</dt>
+                <dd class="col-sm-7">{{ item.sentAt | localDateTime }}</dd>
+
+                <dt class="col-sm-5">{{ 'connection.field.lastChecked' | translate }}</dt>
+                <dd class="col-sm-7">{{ item.lastCheckedAt | localDateTime }}</dd>
+              </dl>
+
+              @if (lastErrorKey(); as key) {
+                <div class="alert alert-warning" role="status">{{ key | translate }}</div>
+              }
+
+              <p class="small text-body-secondary mb-0">{{ 'connection.autoRefresh' | translate }}</p>
+            }
+            @case ('REJECTED') {
+              <h2 class="h4 mb-2">{{ 'connection.rejected.title' | translate }}</h2>
+              <p class="fw-semibold mb-1">{{ 'connection.rejected.reason' | translate }}</p>
+              <p>{{ item.rejectReason ?? ('connection.rejected.noReason' | translate) }}</p>
+              <p class="mb-4">{{ 'connection.rejected.hint' | translate }}</p>
+              <button type="button" class="btn btn-primary" [disabled]="submitting()" (click)="sendRequest()">
+                {{ (submitting() ? 'connection.sending' : 'connection.resend') | translate }}
+              </button>
+            }
+            @case ('NOT_SENT') {
+              <h2 class="h4 mb-2">{{ 'connection.notSent.title' | translate }}</h2>
+              <p class="mb-4">{{ 'connection.notSent.intro' | translate }}</p>
+              <button type="button" class="btn btn-primary" [disabled]="submitting()" (click)="sendRequest()">
+                {{ (submitting() ? 'connection.sending' : 'connection.send') | translate }}
+              </button>
+            }
+          }
+        </div>
+      </div>
+    } @else {
+      <p class="text-body-secondary">{{ 'common.loading' | translate }}</p>
+    }
+  </div>
+</div>
