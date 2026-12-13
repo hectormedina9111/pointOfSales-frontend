@@ -39,3 +39,18 @@ export class ChangePasswordPage {
     await this.page.getByRole('button', { name: t('changePassword.submit') }).click();
   }
 }
+
+/** Signs the administrator in on a node's web with the password chosen in E2E-01. */
+export async function signInAsAdmin(page: Page, webUrl: string): Promise<void> {
+  const { admin } = await import('./env');
+  const login = new LoginPage(page);
+  await login.open(webUrl);
+  await login.signIn(admin.username, admin.password);
+  await expect(page.locator('#user-menu-button')).toBeVisible();
+}
+
+/** Picks the first option of a select whose text contains the given text (option values are Angular's own). */
+export async function selectOptionContaining(page: Page, selectId: string, text: string): Promise<void> {
+  const value = await page.locator(`#${selectId} option`, { hasText: text }).first().getAttribute('value');
+  await page.locator(`#${selectId}`).selectOption(value ?? '');
+}
