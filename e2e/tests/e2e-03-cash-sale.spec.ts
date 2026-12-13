@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { awaitInStore, centralAdmin, createProduct, createRegister } from '../support/catalog';
 import { nodes } from '../support/env';
 import { t } from '../support/i18n';
-import { signInAsAdmin } from '../support/pages';
+import { money, signInAsAdmin } from '../support/pages';
 import { addPayment, makeCashOrder, openCashSession } from '../support/sale';
 import { stack } from '../support/stack';
 
@@ -28,15 +28,15 @@ test('E2E-03: a cash sale from opening to closing the cash session', async ({ pa
 
   await test.step('makes the order: final consumer, cash, two units, summary', async () => {
     await makeCashOrder(page, nodes.store1.web, [{ sku: product.sku, quantity: 2 }]);
-    await expect(page.getByTestId('checkout-total')).toContainText('460.00');
+    await expect(page.getByTestId('checkout-total')).toContainText(money('460.00'));
   });
 
   await test.step('charges 200.00 by card and the rest in cash, receiving 300.00', async () => {
     await addPayment(page, { method: 'Tarjeta', amount: '200.00', reference: 'AUT-123', card: '4242' });
-    await expect(page.getByTestId('pending-amount')).toContainText('260.00');
+    await expect(page.getByTestId('pending-amount')).toContainText(money('260.00'));
     await addPayment(page, { method: 'Efectivo', amount: '260.00', received: '300.00' });
-    await expect(page.getByTestId('pending-amount')).toContainText('0.00');
-    await expect(page.getByTestId('change-amount')).toContainText('40.00');
+    await expect(page.getByTestId('pending-amount')).toContainText(money('0.00'));
+    await expect(page.getByTestId('change-amount')).toContainText(money('40.00'));
     await page.getByRole('button', { name: t('sales.checkout.confirm') }).click();
   });
 
@@ -44,8 +44,8 @@ test('E2E-03: a cash sale from opening to closing the cash session', async ({ pa
     await expect(page).toHaveURL(/\/sales\/tickets\/\d+/);
     const ticket = page.locator('main');
     await expect(ticket).toContainText(register.receiptPrefix);
-    await expect(ticket).toContainText('460.00');
-    await expect(ticket).toContainText('40.00');
+    await expect(ticket).toContainText(money('460.00'));
+    await expect(ticket).toContainText(money('40.00'));
     await expect(ticket).toContainText('4242');
   });
 
@@ -59,7 +59,7 @@ test('E2E-03: a cash sale from opening to closing the cash session', async ({ pa
     await dialog.locator('#count-CASH').fill('760.00');
     await dialog.locator('#count-CARD').fill('200.00');
     await dialog.getByRole('button', { name: t('stepper.next') }).click();
-    await expect(dialog.locator('tfoot')).toContainText('0.00');
+    await expect(dialog.locator('tfoot')).toContainText(money('0.00'));
     await dialog.getByRole('button', { name: t('stepper.next') }).click();
     await dialog.getByRole('button', { name: t('cash.close.submit') }).click();
     await expect(page.getByText(t('cash.session.closed.title'))).toBeVisible();
