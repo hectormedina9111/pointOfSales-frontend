@@ -64,7 +64,8 @@ test('E2E-04: a price changed by a cashier needs a manager to authorize it', asy
     const saleId = page.url().split('/').pop();
     await page.goto(`${nodes.store1.web}/sales/orders/${saleId}`);
     const row = page.getByRole('row').filter({ hasText: product.sku });
-    await expect(row).toContainText(money('115.00'));
-    await expect(row).toContainText(money('100.00'));
+    // Cell by cell: the row's text runs the amounts together.
+    await expect(row.getByRole('cell').filter({ hasText: money('115.00') }).first()).toBeVisible();
+    await expect(row.getByRole('cell').filter({ hasText: money('100.00') }).first()).toBeVisible();
   });
 });
