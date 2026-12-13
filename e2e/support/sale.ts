@@ -20,7 +20,8 @@ export async function openCashSession(page: Page, webUrl: string, registerName: 
  */
 export async function makeCashOrder(page: Page, webUrl: string, lines: { sku: string; quantity: number }[]): Promise<void> {
   await page.goto(`${webUrl}/sales/pos`);
-  await page.getByRole('button', { name: t('sales.order.customer.useFinalConsumer') }).click();
+  await page.getByRole('button', { name: t('sales.order.customer.finalConsumer'), exact: true }).click();
+  await expect(page.getByTestId('selected-customer')).toContainText(t('customers.finalConsumer'));
   await page.getByRole('button', { name: t('stepper.next') }).click();
   await page.locator('#order-type-cash').check();
   await page.getByRole('button', { name: t('stepper.next') }).click();
