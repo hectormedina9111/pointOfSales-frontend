@@ -1,3 +1,9 @@
+> [!WARNING]
+> # ⚠️ ESTE REPOSITORIO YA NO SE USA
+> **El frontend se migró al repositorio [hectormedina9111/pointOfSales](https://github.com/hectormedina9111/pointOfSales), en la carpeta [`frontend/`](https://github.com/hectormedina9111/pointOfSales/tree/main/frontend)**, junto con el backend y las pruebas de extremo a extremo (`e2e/`), desde el 13 de diciembre de 2026.
+>
+> Todo el desarrollo, los Pull Requests y los issues van en ese repositorio. Este queda archivado (solo lectura) como referencia; su historial completo también está en el nuevo.
+
 # Punto de venta: frontend
 
 Interfaz web del sistema punto de venta, hecha con Angular 22, TypeScript, Bootstrap 5.3 y ng-bootstrap 21. Consume la API REST del backend ([pointOfSales](https://github.com/hectormedina9111/pointOfSales)). El plan completo está en [`docs/plan.md`](https://github.com/hectormedina9111/pointOfSales/blob/main/docs/plan.md) del backend, sección "MVP del frontend (Angular)".
