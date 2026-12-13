@@ -28,15 +28,15 @@ test('E2E-03: a cash sale from opening to closing the cash session', async ({ pa
 
   await test.step('makes the order: final consumer, cash, two units, summary', async () => {
     await makeCashOrder(page, nodes.store1.web, [{ sku: product.sku, quantity: 2 }]);
-    await expect(page.locator('#checkout-total')).toContainText('460.00');
+    await expect(page.getByTestId('checkout-total')).toContainText('460.00');
   });
 
   await test.step('charges 200.00 by card and the rest in cash, receiving 300.00', async () => {
     await addPayment(page, { method: 'Tarjeta', amount: '200.00', reference: 'AUT-123', card: '4242' });
-    await expect(page.locator('#pending-amount')).toContainText('260.00');
+    await expect(page.getByTestId('pending-amount')).toContainText('260.00');
     await addPayment(page, { method: 'Efectivo', amount: '260.00', received: '300.00' });
-    await expect(page.locator('#pending-amount')).toContainText('0.00');
-    await expect(page.locator('#change-amount')).toContainText('40.00');
+    await expect(page.getByTestId('pending-amount')).toContainText('0.00');
+    await expect(page.getByTestId('change-amount')).toContainText('40.00');
     await page.getByRole('button', { name: t('sales.checkout.confirm') }).click();
   });
 
