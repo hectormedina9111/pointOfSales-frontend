@@ -11,7 +11,7 @@
 #   vagrant ssh -c "cd /pointOfSales-frontend && scripts/run-e2e.sh"
 #
 # No toca el entorno de desarrollo: usa su propio proyecto de compose ("pos-e2e"), sus propias bases y las IPs de
-# loopback 127.0.0.10, .11 y .12. El reporte queda en e2e/playwright-report y, de cada fallo, la traza, el video y la
+# loopback 127.0.0.10, .11, .12 y .13 (la .13 es una tercera tienda solo de pruebas). El reporte queda en e2e/playwright-report y, de cada fallo, la traza, el video y la
 # captura en e2e/test-results.
 set -euo pipefail
 
@@ -31,10 +31,12 @@ export COMPOSE_PROJECT_NAME=pos-e2e
 export POS_CENTRAL_IP=127.0.0.10
 export POS_STORE1_IP=127.0.0.11
 export POS_STORE2_IP=127.0.0.12
+# Tercera tienda (e2e/compose.store3.yml), que E2E-10 conecta como tienda nueva.
+export POS_STORE3_IP=127.0.0.13
 # Valor de prueba, solo para este ambiente que se crea y se borra en cada corrida.
 export POS_ADMIN_INITIAL_PASSWORD=E2e-Initial-123
 
-compose=(docker compose -f "$backend/docker-compose.yml" --profile web)
+compose=(docker compose -f "$backend/docker-compose.yml" -f "$frontend/e2e/compose.store3.yml" --profile web)
 cleanup() { "${compose[@]}" down -v --remove-orphans >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
@@ -46,7 +48,7 @@ else
   "${compose[@]}" up -d --build
 fi
 
-# Espera a que las tres APIs y las tres webs respondan.
+# Espera a que las APIs y las webs de todos los nodos respondan.
 wait_for() {
   local url=$1
   for _ in $(seq 1 120); do
@@ -59,7 +61,7 @@ wait_for() {
   "${compose[@]}" logs --tail 80 >&2
   return 1
 }
-for ip in "$POS_CENTRAL_IP" "$POS_STORE1_IP" "$POS_STORE2_IP"; do
+for ip in "$POS_CENTRAL_IP" "$POS_STORE1_IP" "$POS_STORE2_IP" "$POS_STORE3_IP"; do
   wait_for "http://$ip:8080/actuator/health"
   wait_for "http://$ip/"
 done
@@ -78,6 +80,6 @@ docker run --rm \
 
 if [[ $status -ne 0 ]]; then
   echo "Fallaron pruebas E2E. Logs de los nodos:" >&2
-  "${compose[@]}" logs --tail 200 central-api store1-api store2-api >&2 || true
+  "${compose[@]}" logs --tail 200 central-api store1-api store2-api store3-api >&2 || true
 fi
 exit $status
