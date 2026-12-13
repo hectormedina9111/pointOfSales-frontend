@@ -15,6 +15,11 @@ export const nodes = {
     web: process.env.POS_E2E_STORE2_WEB ?? 'http://127.0.0.12',
     api: process.env.POS_E2E_STORE2_API ?? 'http://127.0.0.12:8080',
   },
+  /** A store only for E2E-10 (e2e/compose.store3.yml): installed, but not connected until that test approves it. */
+  store3: {
+    web: process.env.POS_E2E_STORE3_WEB ?? 'http://127.0.0.13',
+    api: process.env.POS_E2E_STORE3_API ?? 'http://127.0.0.13:8080',
+  },
 } as const;
 
 /** Test values only. The initial password reaches the central node through POS_ADMIN_INITIAL_PASSWORD. */
