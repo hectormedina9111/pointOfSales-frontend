@@ -18,7 +18,21 @@ export async function openCashSession(page: Page, webUrl: string, registerName: 
  * Makes a cash order for the final consumer on the order screen (customer, type, products, summary) and goes on to the
  * payment screen. Each product is added and its quantity raised to the given number.
  */
-export async function makeCashOrder(page: Page, webUrl: string, lines: { sku: string; quantity: number }[]): Promise<void> {
+export async function makeCashOrder(page: Page, webUrl: string, lines: OrderLine[]): Promise<void> {
+  await fillCashOrder(page, webUrl, lines);
+  await page.getByRole('button', { name: t('sales.order.save') }).click();
+  await expect(page).toHaveURL(/\/sales\/checkout\/\d+/);
+}
+
+/** A product of an order: its quantity and, when the cashier changes it, its unit price. */
+export interface OrderLine {
+  readonly sku: string;
+  readonly quantity: number;
+  readonly unitPrice?: string;
+}
+
+/** The steps of makeCashOrder up to the summary, without saving. */
+export async function fillCashOrder(page: Page, webUrl: string, lines: OrderLine[]): Promise<void> {
   await page.goto(`${webUrl}/sales/pos`);
   await page.getByRole('button', { name: t('sales.order.customer.finalConsumer'), exact: true }).click();
   await expect(page.getByTestId('selected-customer')).toContainText(t('customers.finalConsumer'));
@@ -34,10 +48,16 @@ export async function makeCashOrder(page: Page, webUrl: string, lines: { sku: st
       await page.getByRole('row').filter({ hasText: line.sku })
         .getByRole('button', { name: t('sales.pos.lines.increase') }).click();
     }
+    if (line.unitPrice !== undefined) {
+      await page.getByRole('row').filter({ hasText: line.sku })
+        .getByRole('button', { name: t('sales.order.products.changePrice') }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.locator('#order-unit-price').fill(line.unitPrice);
+      await dialog.getByRole('button', { name: t('common.save') }).click();
+      await expect(dialog).toHaveCount(0);
+    }
   }
   await page.getByRole('button', { name: t('stepper.next') }).click();
-  await page.getByRole('button', { name: t('sales.order.save') }).click();
-  await expect(page).toHaveURL(/\/sales\/checkout\/\d+/);
 }
 
 /** Adds one payment on the payment screen. */
