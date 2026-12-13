@@ -54,3 +54,13 @@ export async function selectOptionContaining(page: Page, selectId: string, text:
   const value = await page.locator(`#${selectId} option`, { hasText: text }).first().getAttribute('value');
   await page.locator(`#${selectId}`).selectOption(value ?? '');
 }
+
+/**
+ * An amount as the web shows it, in whatever format the browser's locale uses (460.00, 460,00 or 1,460.00): the test
+ * writes the plain number and this matches it.
+ */
+export function money(amount: string): RegExp {
+  const [whole, cents] = amount.split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '[.,\\s\\u00a0]?');
+  return new RegExp(`(^|[^\\d])${grouped}[.,]${cents}($|[^\\d])`);
+}
