@@ -26,7 +26,9 @@ export async function makeCashOrder(page: Page, webUrl: string, lines: { sku: st
   await page.locator('#order-type-cash').check();
   await page.getByRole('button', { name: t('stepper.next') }).click();
   for (const line of lines) {
+    // As a cashier types and presses Enter: the barcode first, then the text search, whose result is picked.
     await page.locator('#order-product-search').fill(line.sku);
+    await page.locator('#order-product-search').press('Enter');
     await page.getByRole('button', { name: new RegExp(line.sku) }).first().click();
     for (let quantity = 1; quantity < line.quantity; quantity++) {
       await page.getByRole('row').filter({ hasText: line.sku })
