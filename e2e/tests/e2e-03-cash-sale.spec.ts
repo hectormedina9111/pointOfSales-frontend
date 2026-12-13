@@ -53,6 +53,8 @@ test('E2E-03: a cash sale from opening to closing the cash session', async ({ pa
     await page.goto(`${nodes.store1.web}/cash/session`);
     await page.getByRole('button', { name: t('cash.session.close.button') }).click();
     const dialog = page.getByRole('dialog');
+    // One amount per active payment method, zero allowed; the fields appear once the expected amounts load.
+    await expect(dialog.locator('#count-CASH')).toBeVisible();
     for (const input of await dialog.locator('input[id^="count-"]').all()) {
       await input.fill('0.00');
     }
