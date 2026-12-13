@@ -31,9 +31,16 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     {
-      name: 'chromium',
-      testIgnore: /e2e-01-.*\.spec\.ts/,
+      // The two stores are approved through the central API before the tests that use them.
+      name: 'stores',
+      testMatch: /setup\/stores\.setup\.ts/,
       dependencies: ['first-login'],
+    },
+    {
+      name: 'chromium',
+      testMatch: /e2e-\d+-.*\.spec\.ts/,
+      testIgnore: /e2e-01-.*\.spec\.ts/,
+      dependencies: ['stores'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],
