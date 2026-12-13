@@ -32,6 +32,11 @@ export class NodeApi {
     return (await response.json()) as T;
   }
 
+  /** True when GET answers with a success status (a missing resource answers 404). */
+  async exists(path: string): Promise<boolean> {
+    return (await this.context.get(path, { headers: this.headers() })).ok();
+  }
+
   async post<T>(path: string, data: unknown): Promise<T> {
     const response = await this.context.post(path, { data, headers: this.headers() });
     expect(response.ok(), `POST ${path}: ${response.status()} ${await response.text()}`).toBeTruthy();
