@@ -1,0 +1,57 @@
+# Tercera tienda, solo para las pruebas de extremo a extremo (E2E-10, "Nueva tienda"): se suma al docker compose del
+# backend con "-f" y queda como una tienda recién instalada que pide conexión y espera a que la central la apruebe.
+# Usa las mismas imágenes que las otras tiendas y su propia IP de loopback (POS_STORE3_IP).
+services:
+  store3-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pos
+      POSTGRES_USER: ${POS_DB_USER:-pos}
+      POSTGRES_PASSWORD: ${POS_DB_PASSWORD:-pos}
+    volumes:
+      - store3-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - store3-lan
+
+  store3-api:
+    image: medinasystems/pos:dev
+    environment:
+      SPRING_PROFILES_ACTIVE: store
+      POS_NODE_NUMBER: "3"
+      POS_CENTRAL_URL: http://central-api:8080
+      POS_DB_URL: jdbc:postgresql://store3-db:5432/pos
+      POS_DB_USER: ${POS_DB_USER:-pos}
+      POS_DB_PASSWORD: ${POS_DB_PASSWORD:-pos}
+      POS_JWT_SECRET: ${POS_JWT_SECRET:-dev-only-change-me-0123456789abcdefghij}
+      POS_CORS_ALLOWED_ORIGINS: "http://${POS_STORE3_IP:-127.0.0.13}"
+    ports:
+      - "${POS_STORE3_IP:-127.0.0.13}:8080:8080"
+    depends_on:
+      central-api:
+        condition: service_started
+      store3-db:
+        condition: service_healthy
+    networks:
+      - wan
+      - store3-lan
+
+  store3-web:
+    profiles: ["web"]
+    image: medinasystems/pos-web:dev
+    environment:
+      API_BASE_URL: "http://${POS_STORE3_IP:-127.0.0.13}:8080"
+    ports:
+      - "${POS_STORE3_IP:-127.0.0.13}:80:80"
+    networks:
+      - store3-lan
+
+volumes:
+  store3-db-data:
+
+networks:
+  store3-lan:
