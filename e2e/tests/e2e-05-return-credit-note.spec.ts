@@ -46,7 +46,8 @@ test('E2E-05: a return of another day issues a credit note that pays a sale in t
     await expect(store1.getByTestId('return-total')).toContainText(money('115.00'));
     await store1.getByRole('button', { name: t('stepper.next') }).click();
     await store1.locator('#return-reason').fill('El cliente cambió de opinión');
-    await expect(store1.getByText(t('sales.return.creditNote.info'))).toBeVisible();
+    // The text carries the amount; the part before it is enough to know the screen chose a credit note.
+    await expect(store1.getByText(t('sales.return.creditNote.info').split('{')[0].trim())).toBeVisible();
     await store1.getByRole('button', { name: t('stepper.next') }).click();
     await expect(store1.getByTestId('summary-total')).toContainText(money('115.00'));
     await store1.getByRole('button', { name: t('sales.return.confirm') }).click();
