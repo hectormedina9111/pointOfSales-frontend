@@ -30,7 +30,7 @@ test('E2E-08: equipment enters with serials, is sold by picking its serial and m
   const central = await centralAdmin();
   const category = await central.post<{ id: number }>('/api/v1/categories', { name: unique('Teléfonos') });
   await central.post(`/api/v1/categories/${category.id}/attributes`, {
-    code: 'COLOR', name: 'Color', dataType: 'LIST', options: ['Negro', 'Blanco'], required: true,
+    code: 'color', name: 'Color', dataType: 'LIST', options: ['Negro', 'Blanco'], required: true,
   });
   const product = await createProduct(central, '4600.00', {
     categoryId: category.id, serialMode: 'LIST', tracksInventory: true,
