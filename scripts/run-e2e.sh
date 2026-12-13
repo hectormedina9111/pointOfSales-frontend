@@ -64,11 +64,15 @@ for ip in "$POS_CENTRAL_IP" "$POS_STORE1_IP" "$POS_STORE2_IP"; do
   wait_for "http://$ip/"
 done
 
+# El socket de Docker permite a E2E-07 cortar y devolver el internet de una tienda (e2e/support/outage.ts),
+# igual que scripts/simulate-outage.sh del backend.
 status=0
 docker run --rm \
   --network host \
   -v "$frontend":/web \
   -v pos-e2e-node-modules:/web/e2e/node_modules \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e COMPOSE_PROJECT_NAME \
   -e POS_ADMIN_INITIAL_PASSWORD \
   -e CI \
   -w /web/e2e \
